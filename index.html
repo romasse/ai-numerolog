@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Код Судьбы · Натальная карта</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#04030e;--deep:#080618;--surface:#0f0b22;--card:#16102e;
+  --card2:#1d1540;--border:#2a1d52;--border2:#3d2a78;
+  --gold:#c9a84c;--gold2:#e8c96a;--goldl:#fff3c4;
+  --violet:#6d28d9;--violet2:#8b5cf6;--violet3:#a78bfa;
+  --teal:#0d9488;--rose:#be185d;--amber:#d97706;
+  --text:#ede8f8;--muted:#8b7aaa;--faint:#433660;
+  --r:18px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--text);font-family:'Crimson Pro',Georgia,serif;font-size:17px;line-height:1.65;min-height:100vh;overflow-x:hidden}
+
+#canvas-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:56px 24px 120px}
+
+/* HEADER */
+header{text-align:center;margin-bottom:52px}
+.sigil{width:80px;height:80px;margin:0 auto 22px;animation:rot 25s linear infinite}
+.sigil svg{width:100%;height:100%}
+@keyframes rot{to{transform:rotate(360deg)}}
+h1{font-family:'Cinzel Decorative',serif;font-weight:900;font-size:clamp(22px,5vw,40px);letter-spacing:.06em;
+  background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 35%,var(--goldl) 55%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;margin-bottom:8px}
+.subtitle{font-style:italic;font-size:14px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 44px;position:relative;overflow:hidden;
+  box-shadow:0 0 80px rgba(109,40,217,.1),inset 0 1px 0 rgba(255,255,255,.04)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.55}
+@media(max-width:600px){.card{padding:28px 18px}}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+label{font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+input{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;color:var(--text);
+  font-family:'Crimson Pro',serif;font-size:16px;padding:12px 15px;transition:border-color .2s,box-shadow .2s;outline:none;width:100%}
+input:focus{border-color:var(--violet2);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+input::placeholder{color:var(--muted);font-style:italic}
+input[type=date]::-webkit-calendar-picker-indicator,
+input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.5);cursor:pointer}
+
+.btn-calc{width:100%;margin-top:8px;padding:15px;
+  background:linear-gradient(135deg,#4c1d95 0%,var(--violet) 45%,var(--violet2) 100%);
+  border:none;border-radius:12px;color:#fff;font-family:'Cinzel',serif;font-size:14px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 4px 28px rgba(109,40,217,.45);transition:transform .15s,box-shadow .2s;position:relative;overflow:hidden}
+.btn-calc::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12) 0%,transparent 55%)}
+.btn-calc:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(109,40,217,.6)}
+.btn-calc:active{transform:translateY(0)}
+
+.err{color:#e05555;font-size:13px;font-style:italic;text-align:center;padding:6px 0;display:none}
+.err.show{display:block}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:12px;margin:28px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent)}
+.divider span{color:var(--gold);font-size:16px}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* KEY NUMBERS */
+.nums-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+.num-box{background:rgba(0,0,0,.28);border:1px solid var(--border);border-radius:12px;padding:14px 8px;text-align:center}
+.nb-label{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.nb-value{font-family:'Cinzel Decorative',serif;font-size:30px;font-weight:700;color:var(--gold2);line-height:1}
+@media(max-width:600px){.nums-row{grid-template-columns:repeat(2,1fr)}}
+
+/* PYTHAGORAS */
+.pyth-outer{display:flex;justify-content:center;margin-bottom:20px}
+.pyth-grid{display:grid;grid-template-columns:repeat(3,110px);grid-template-rows:repeat(3,110px);gap:2px;
+  background:var(--border2);border:2px solid var(--gold);border-radius:8px;overflow:hidden;
+  box-shadow:0 0 50px rgba(201,168,76,.12)}
+.py-cell{background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;transition:background .2s;cursor:default}
+.py-cell:hover{background:rgba(109,40,217,.18)}
+.py-lbl{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.py-num{font-family:'Cinzel Decorative',serif;font-size:20px;font-weight:700;color:var(--gold2);letter-spacing:.06em;line-height:1;min-height:26px}
+.py-num.empty{color:var(--faint)}
+.py-cnt{font-size:10px;color:var(--muted)}
+@media(max-width:600px){.pyth-grid{grid-template-columns:repeat(3,88px);grid-template-rows:repeat(3,88px)}.py-num{font-size:16px}}
+
+/* TRAITS */
+.traits-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.trait-box{background:rgba(0,0,0,.22);border:1px solid var(--border);border-radius:10px;padding:12px 13px}
+.tr-lbl{font-family:'Cinzel',serif;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.tr-bar-bg{height:3px;background:var(--border2);border-radius:2px;margin:5px 0 5px}
+.tr-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--violet),var(--gold));width:0;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+.tr-desc{font-size:12px;color:var(--muted);font-style:italic}
+@media(max-width:600px){.traits-wrap{grid-template-columns:1fr 1fr}}
+
+/* INTERP */
+.interp-row{display:flex;gap:14px;margin-bottom:12px;align-items:flex-start}
+.i-circle{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:14px;font-weight:600;color:var(--gold)}
+.i-body{flex:1}
+.i-key{font-family:'Cinzel',serif;font-size:11px;color:var(--text);margin-bottom:1px;letter-spacing:.04em}
+.i-val{font-size:14px;color:var(--muted);font-style:italic}
+
+/* ── ANALYSIS PANELS ── */
+.panels-wrap{margin-top:32px;display:none}
+.panels-wrap.open{display:block}
+
+/* tab strip */
+.tab-strip{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:130px;padding:12px 8px;
+  background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;
+  color:var(--muted);font-family:'Cinzel',serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tab-btn .tab-emoji{font-size:22px}
+.tab-btn:hover{border-color:var(--violet2);color:var(--text)}
+.tab-btn.active{border-color:var(--gold);background:rgba(201,168,76,.07);color:var(--gold);
+  box-shadow:0 0 20px rgba(201,168,76,.08)}
+@media(max-width:520px){.tab-strip{gap:4px}.tab-btn{font-size:9px;padding:10px 6px}}
+
+/* panel */
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .45s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* pblock */
+.pblock{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:14px}
+.pb-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.pblock p{font-size:15px;color:var(--text);line-height:1.75;margin-bottom:8px}
+.pblock p:last-child{margin-bottom:0}
+.pblock ul{list-style:none;padding:0}
+.pblock ul li{font-size:15px;color:var(--text);line-height:1.7;padding:4px 0 4px 22px;position:relative}
+.pblock ul li::before{content:'✦';position:absolute;left:0;color:var(--gold);font-size:9px;top:8px}
+.hl{color:var(--gold2);font-weight:600}
+.muted-text{color:var(--muted);font-style:italic}
+
+/* step blocks */
+.step-row{display:flex;gap:14px;margin-bottom:12px;align-items:flex-start;
+  background:rgba(0,0,0,.18);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.step-n{flex-shrink:0;width:36px;height:36px;border-radius:50%;border:1px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font-family:'Cinzel Decorative',serif;font-size:16px;color:var(--gold2)}
+.step-body{flex:1}
+.step-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.08em;color:var(--text);margin-bottom:3px}
+.step-text{font-size:14px;color:var(--muted);font-style:italic;line-height:1.65}
+
+/* fin code display */
+.fin-code-box{text-align:center;padding:16px 0 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.fin-code-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.fin-code-nums{font-family:'Cinzel Decorative',serif;font-size:32px;color:var(--gold);letter-spacing:.25em}
+
+/* compat rows */
+.compat-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(42,29,82,.5)}
+.compat-item:last-child{border-bottom:none}
+.compat-circle{flex-shrink:0;width:40px;height:40px;border-radius:10px;border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--gold2)}
+.compat-body{flex:1}
+.compat-name{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.06em;color:var(--text);margin-bottom:1px}
+.compat-desc{font-size:13px;color:var(--muted);font-style:italic}
+.badge{flex-shrink:0;font-family:'Cinzel',serif;font-size:9px;letter-spacing:.08em;padding:4px 10px;border-radius:20px}
+.b-green{background:rgba(13,148,136,.15);color:#5eead4;border:1px solid rgba(13,148,136,.3)}
+.b-yellow{background:rgba(217,119,6,.15);color:#fbbf24;border:1px solid rgba(217,119,6,.3)}
+.b-red{background:rgba(190,24,93,.15);color:#fb7185;border:1px solid rgba(190,24,93,.3)}
+
+/* soma grid */
+.soma-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.soma-box{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.soma-n{font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--gold2);margin-bottom:3px}
+.soma-area{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.soma-desc{font-size:13px;color:var(--muted);font-style:italic}
+@media(max-width:520px){.soma-grid{grid-template-columns:1fr}}
+
+/* karma absent */
+.karma-absent-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(42,29,82,.5)}
+.karma-absent-row:last-child{border-bottom:none}
+.ka-n{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:1px dashed var(--border2);
+  display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:14px;color:var(--muted)}
+.ka-body{flex:1}
+.ka-title{font-family:'Cinzel',serif;font-size:11px;color:var(--text);margin-bottom:2px}
+.ka-desc{font-size:13px;color:var(--muted);font-style:italic}
+
+/* ИТОГ */
+.total-block{background:linear-gradient(135deg,rgba(109,40,217,.14) 0%,rgba(201,168,76,.05) 100%);
+  border:1px solid var(--gold);border-radius:var(--r);padding:32px 34px;text-align:center;margin-top:36px;
+  position:relative;overflow:hidden;display:none}
+.total-block.show{display:block;animation:fadeUp .5s ease}
+.total-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.total-icon{font-size:38px;margin-bottom:10px}
+.total-h{font-family:'Cinzel Decorative',serif;font-size:20px;color:var(--gold2);margin-bottom:16px}
+.total-body{font-size:15px;color:var(--text);line-height:1.8;max-width:580px;margin:0 auto}
+.total-code-box{display:inline-flex;gap:14px;margin:18px 0;padding:10px 24px;
+  border:1px solid var(--gold);border-radius:10px;background:rgba(201,168,76,.05)}
+.tc-item{text-align:center}
+.tc-n{font-family:'Cinzel Decorative',serif;font-size:28px;color:var(--gold);line-height:1}
+.tc-l{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.total-year{font-size:14px;color:var(--muted);font-style:italic;margin-top:8px}
+
+/* result container */
+#result{display:none}
+#result.open{display:block;animation:fadeUp .5s ease}
+</style>
+</head>
+<body>
+<canvas id="canvas-bg"></canvas>
+<div class="wrap">
+
+<header>
+  <div class="sigil">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="40" r="37" stroke="#c9a84c" stroke-width="1" stroke-dasharray="4 3" opacity=".5"/>
+      <circle cx="40" cy="40" r="26" stroke="#6d28d9" stroke-width="1" opacity=".6"/>
+      <circle cx="40" cy="40" r="14" stroke="#c9a84c" stroke-width=".8" opacity=".4"/>
+      <polygon points="40,7 68,57 12,57" fill="none" stroke="#c9a84c" stroke-width="1.2" opacity=".75"/>
+      <polygon points="40,73 12,23 68,23" fill="none" stroke="#6d28d9" stroke-width="1" opacity=".55"/>
+      <circle cx="40" cy="40" r="4.5" fill="#c9a84c" opacity=".9"/>
+    </svg>
+  </div>
+  <h1>Код Судьбы</h1>
+  <p class="subtitle">Натальная карта · Квадрат Пифагора · Расшифровка</p>
+</header>
+
+<div class="card">
+  <!-- INPUT FORM -->
+  <div class="form-grid">
+    <div class="form-group">
+      <label>Дата рождения</label>
+      <input type="date" id="bdate">
+    </div>
+    <div class="form-group">
+      <label>Время рождения</label>
+      <input type="time" id="btime">
+    </div>
+    <div class="form-group full">
+      <label>Город рождения</label>
+      <input type="text" id="bcity" placeholder="например, Каменское">
+    </div>
+  </div>
+  <p class="err" id="err">Пожалуйста, введите дату рождения</p>
+  <button class="btn-calc" onclick="doCalc()">✦ Рассчитать карту ✦</button>
+
+  <!-- RESULT SECTION -->
+  <div id="result">
+    <div class="divider"><span>✦</span></div>
+    <p id="r-sub" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:22px"></p>
+
+    <!-- Key numbers -->
+    <p class="sec-title">Ключевые числа судьбы</p>
+    <div class="nums-row">
+      <div class="num-box"><div class="nb-label">Сознание</div><div class="nb-value" id="n-soul"></div></div>
+      <div class="num-box"><div class="nb-label">Миссия</div><div class="nb-value" id="n-miss"></div></div>
+      <div class="num-box"><div class="nb-label">Реализация</div><div class="nb-value" id="n-real"></div></div>
+      <div class="num-box"><div class="nb-label">Итог жизни</div><div class="nb-value" id="n-tot"></div></div>
+    </div>
+
+    <!-- Pythagoras -->
+    <p class="sec-title">Квадрат Пифагора</p>
+    <div class="pyth-outer">
+      <div class="pyth-grid" id="pyth-grid"></div>
+    </div>
+
+    <!-- Traits -->
+    <div class="traits-wrap" id="traits-wrap"></div>
+
+    <!-- Matrix interpretation -->
+    <p class="sec-title">Расшифровка матрицы</p>
+    <div id="interp-rows"></div>
+
+    <!-- ANALYSIS TABS -->
+    <div class="divider"><span>✦</span></div>
+    <p style="font-family:'Cinzel',serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);text-align:center;margin-bottom:20px">
+      Расшифровка кода судьбы
+    </p>
+
+    <div class="tab-strip">
+      <button class="tab-btn" data-tab="finance" onclick="switchTab(this)">
+        <span class="tab-emoji">💰</span>Финансовый код
+      </button>
+      <button class="tab-btn" data-tab="compat" onclick="switchTab(this)">
+        <span class="tab-emoji">❤️</span>Совместимость
+      </button>
+      <button class="tab-btn" data-tab="soma" onclick="switchTab(this)">
+        <span class="tab-emoji">🧬</span>Психосоматика
+      </button>
+      <button class="tab-btn" data-tab="karma" onclick="switchTab(this)">
+        <span class="tab-emoji">🌱</span>Кармическая задача
+      </button>
+    </div>
+
+    <div class="panels-wrap" id="panels-wrap">
+
+      <!-- FINANCE PANEL -->
+      <div class="panel" id="panel-finance">
+        <div class="pblock">
+          <div class="fin-code-box">
+            <div class="fin-code-label">Твой финансовый код</div>
+            <div class="fin-code-nums" id="fin-code"></div>
+          </div>
+          <div class="pb-title">Суть финансовой матрицы</div>
+          <p id="fin-intro"></p>
+        </div>
+        <div id="fin-steps"></div>
+        <div class="pblock">
+          <div class="pb-title">⚠ Главная финансовая ловушка</div>
+          <p id="fin-trap"></p>
+        </div>
+        <div class="pblock">
+          <div class="pb-title">Практическое действие прямо сейчас</div>
+          <p id="fin-action"></p>
+        </div>
+      </div>
+
+      <!-- COMPAT PANEL -->
+      <div class="panel" id="panel-compat">
+        <div class="pblock">
+          <div class="pb-title">Твой тип в отношениях</div>
+          <p id="compat-type"></p>
+        </div>
+        <div class="pblock">
+          <div class="pb-title">Совместимость с числами</div>
+          <div id="compat-rows"></div>
+        </div>
+        <div class="pblock">
+          <div class="pb-title">Главное правило твоих отношений</div>
+          <p id="compat-rule"></p>
+        </div>
+        <div class="pblock">
+          <div class="pb-title">Любовные сферы по матрице</div>
+          <ul id="compat-tips"></ul>
+        </div>
+      </div>
+
+      <!-- SOMA PANEL -->
+      <div class="panel" id="panel-soma">
+        <div class="pblock">
+          <div class="pb-title">Тело как зеркало матрицы</div>
+          <p id="soma-intro"></p>
+        </div>
+        <div class="pblock">
+          <div class="pb-title">Зоны внимания по твоим числам</div>
+          <div class="soma-grid" id="soma-grid"></div>
+        </div>
+        <div class="pblock">
+          <div class="pb-title">Что поддержит тело</div>
+          <ul id="soma-tips"></ul>
+        </div>
+        <div class="pblock">
+          <div class="pb-title">Числа которых нет — зоны риска</div>
+          <p id="soma-absent"></p>
+        </div>
+      </div>
+
+      <!-- KARMA PANEL -->
+      <div class="panel" id="panel-karma">
+        <div class="pblock">
+          <div class="pb-title">Для чего ты пришёл(а) в этот мир</div>
+          <p id="karma-intro"></p>
+        </div>
+        <div id="karma-steps"></div>
+        <div class="pblock">
+          <div class="pb-title">Кармические уроки — отсутствующие числа</div>
+          <div id="karma-absent"></div>
+        </div>
+        <div class="pblock">
+          <div class="pb-title">Практика на каждый день</div>
+          <ul id="karma-practice"></ul>
+        </div>
+      </div>
+
+    </div><!-- /panels-wrap -->
+
+    <!-- ИТОГ -->
+    <div class="total-block" id="total-block">
+      <div class="total-icon">✨</div>
+      <div class="total-h">Итог — Твой Код Судьбы</div>
+      <div class="total-body" id="total-body"></div>
+      <div class="total-code-box" id="total-code-box"></div>
+      <div class="total-year" id="total-year"></div>
+    </div>
+
+  </div><!-- /result -->
+</div><!-- /card -->
+</div><!-- /wrap -->
+<script>
+// ════════ CANVAS STARS ════════
+(function(){
+  const cv=document.getElementById('canvas-bg');
+  const cx=cv.getContext('2d');
+  let S=[];
+  function resize(){cv.width=innerWidth;cv.height=innerHeight;init()}
+  function init(){
+    S=[];
+    for(let i=0;i<220;i++) S.push({x:Math.random()*cv.width,y:Math.random()*cv.height,
+      r:Math.random()*1.3+.3,a:Math.random(),da:Math.random()*.003+.001,g:Math.random()<.12});
+  }
+  function draw(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    const g=cx.createRadialGradient(cv.width/2,0,0,cv.width/2,0,cv.height*.75);
+    g.addColorStop(0,'rgba(109,40,217,.12)');g.addColorStop(1,'rgba(4,3,14,0)');
+    cx.fillStyle=g;cx.fillRect(0,0,cv.width,cv.height);
+    S.forEach(s=>{
+      s.a+=s.da;if(s.a>1||s.a<0)s.da*=-1;
+      cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      cx.fillStyle=s.g?`rgba(201,168,76,${s.a*.65})`:`rgba(255,255,255,${s.a*.55})`;
+      cx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize',resize);resize();draw();
+})();
+
+// ════════ MATH ════════
+function rd(n){while(n>9)n=String(n).split('').reduce((s,c)=>s+parseInt(c),0);return n}
+function rd11(n){if(n===11||n===22)return n;return rd(n)}
+
+function getKeys(ds){
+  const[y,m,d]=ds.split('-').map(Number);
+  const soul=rd(d);
+  const allSum=`${d}${m}${y}`.split('').reduce((s,c)=>s+parseInt(c),0);
+  const miss=rd(allSum);
+  const real=rd(soul+miss);
+  const tot=rd(real+miss);
+  return{soul,miss,real,tot,d,m,y};
+}
+
+function getMatrix(ds){
+  const[y,m,d]=ds.split('-').map(Number);
+  const raw=`${d}${m}${y}`;
+  const digits=raw.split('').map(Number);
+  const A=digits.reduce((s,n)=>s+n,0);
+  const B=rd(A);
+  const first=digits[0]===0?(digits[1]||0):digits[0];
+  const C=Math.abs(A-2*first);
+  const D=rd(C);
+  const all=[...digits,...`${A}`.split('').map(Number),...`${B}`.split('').map(Number),
+             ...`${C}`.split('').map(Number),...`${D}`.split('').map(Number)];
+  const cnt={};for(let i=1;i<=9;i++)cnt[i]=0;
+  all.forEach(n=>{if(n>=1&&n<=9)cnt[n]++});
+  return cnt;
+}
+
+function getPersonalYear(ds){
+  const[,m,d]=ds.split('-').map(Number);
+  const codeYear=rd(2+0+2+6); // 2026 = 1
+  return rd(rd(d)+rd(m)+codeYear)||9;
+}
+
+// ════════ STATIC DATA ════════
+const CELL_LABELS={1:'Воля',2:'Биоэнергия',3:'Познание',4:'Здоровье',
+  5:'Логика',6:'Земля',7:'Высший разум',8:'Долг',9:'Память'};
+
+const CELL_MEANINGS={
+  1:'Воля, характер, лидерство, целеустремлённость.',
+  2:'Биоэнергетика, интуиция, чувствительность, биополе.',
+  3:'Познание, обучение, логика, любопытство и анализ.',
+  4:'Здоровье, жизненная сила, физическая выносливость.',
+  5:'Логика и эрудиция, системное приземлённое мышление.',
+  6:'Земное влечение, эстетика, красота, чувственность.',
+  7:'Высший разум, духовность, мистика, интуиция.',
+  8:'Долг и обязанности, ответственность, трудолюбие.',
+  9:'Память предков, мудрость, связь с родом, опыт.',
+};
+
+const SOUL_MEANING={
+  1:'Лидер. Стратег, первопроходец, умеет вести за собой.',
+  2:'Дипломат. Партнёр, миротворец, тонко чувствует людей.',
+  3:'Аналитик. Холодный расчёт, передача знаний, организация.',
+  4:'Созидатель. Идейность, творчество, нуждается в подъёме энергии.',
+  5:'Коммуникатор. Бизнес, расширение, свобода, продажи.',
+  6:'Наставник. Творчество, любовь, красота, парный игрок.',
+  7:'Трансформатор. Кризис-менеджер, духовность, нестандартный путь.',
+  8:'Контролёр. Дисциплина, кармическая энергия Сатурна, мудрость.',
+  9:'Служитель. Переизбыток энергий, завершение циклов, служение.',
+};
+
+const TRAITS_DEF=[
+  {k:'Характер',ns:[1],d:['Безволие','Мягкость','Настойчивость','Твёрдость','Несгибаемость']},
+  {k:'Здоровье',ns:[4,9],d:['Риски','Осторожность','Норма','Хорошее','Отличное']},
+  {k:'Удача',ns:[3,6],d:['Трудности','Непостоянно','Периодически','Стабильно','Везунчик']},
+  {k:'Логика',ns:[3],d:['Интуиция','Ситуативно','Баланс','Аналитик','Мастер логики']},
+  {k:'Трудолюбие',ns:[8],d:['Пассивность','Избирательно','Умеренно','Активно','Трудоголик']},
+  {k:'Красота',ns:[6],d:['Не в приоритете','Периодически','Ценит','Любит красоту','Эстет']},
+];
+
+// ─── FINANCE by soul ───────────────────────────────────────
+const FIN={
+  1:{intro:'Деньги единицы — в стратегии и лидерстве. Ты генератор идей, но без чёткого плана идеи испаряются не принося дохода. Твоя энергия притягивает людей — используй это через командное лидерство.',
+     steps:[
+       {n:1,t:'Стратегия прежде всего',tx:'Деньги приходят через чёткое планирование. Не хватайся за всё — выбери одно направление и веди его до результата. Одна завершённая цель ценнее десяти начатых.'},
+       {n:9,t:'Отдача через служение',tx:'Единица богатеет когда направляет свой лидерский потенциал на служение другим. Чем больше людей идут за тобой — тем больше финансовый поток.'},
+     ],
+     trap:'Убегаешь в действие без анализа. Сначала стратегия — потом старт. Иначе деньги тратятся на тупики.',
+     action:'Выпиши 3 незакрытых проекта. Выбери один — и сделай план до конца прямо сейчас.'},
+  2:{intro:'Деньги двойки — в детализации и исполнении. Ты лучший исполнитель в мире — это огромный ресурс. Деньги текут когда ты глубоко погружаешься в процесс и даёшь людям ощущение заботы.',
+     steps:[
+       {n:2,t:'Детализация открывает поток',tx:'Глубокое понимание любого процесса — твой финансовый ключ. Чем детальнее понимаешь что делаешь, тем лучше результат и больше деньги.'},
+       {n:6,t:'Честная отдача',tx:'Деньги двойки приходят через искреннюю заботу без манипуляций. Любая попытка схитрить или надавить — блокирует поток.'},
+     ],
+     trap:'Ждёшь когда деньги придут сами. Они идут только к тем кто действует — даже маленький шаг лучше ожидания.',
+     action:'Сделай одно конкретное действие сегодня — не думай, не планируй. Просто действуй прямо сейчас.'},
+  3:{intro:'Деньги тройки — в знаниях и их передаче. Ты аналитик от природы. Твой путь: учись, копи экспертизу, транслируй другим. Каждый отданный совет, каждая обучающая сессия — шаг к деньгам.',
+     steps:[
+       {n:3,t:'Знания = деньги',tx:'Монетизируй то что знаешь. Консультации, обучение, написание, экспертиза — вот твой финансовый механизм. Не прячь знания — отдавай.'},
+       {n:9,t:'Через любовь, не хитрость',tx:'Тройке нельзя хитрить. Холодный расчёт отпугивает деньги. Действуй через искреннее желание помочь — тогда открывается настоящий поток.'},
+     ],
+     trap:'Думаешь о деньгах вместо того чтобы делать дело. Забудь о деньгах — делай своё дело хорошо, деньги придут как следствие.',
+     action:'Возьми одно знание которым владеешь — и передай его кому-то сегодня бесплатно. Это запускает цикл.'},
+  4:{intro:'Деньги четвёрки — в созидании и дисциплине. Ты рождён(а) создавать. Любой продукт, проект, вещь сделанная руками — твой финансовый путь. Но без дисциплины всё созданное рассыпается.',
+     steps:[
+       {n:4,t:'Создавай конкретное',tx:'Твои деньги в том что ты создаёшь — продукты, услуги, пространства. Любая идея должна воплощаться в конкретный осязаемый результат.'},
+       {n:8,t:'Дисциплина — фундамент',tx:'Без режима четвёрка теряет всё созданное. Порядок, контроль, доведение до конца — это твой финансовый фундамент, не скучная обязанность.'},
+     ],
+     trap:'Уходишь в жертву и ждёшь признания. Твои деньги в создании, не в страдании. Перестань объяснять — просто создавай.',
+     action:'Вложи энергию в тело прямо сегодня — спорт, движение. Это напрямую открывает финансовый канал четвёрки.'},
+  5:{intro:'Деньги пятёрки — в коммуникации и движении. Ты продавец от природы. Чем больше людей в твоём поле — тем больше денег. Остановка = потеря потока.',
+     steps:[
+       {n:5,t:'Коммуникация каждый день',tx:'Больше людей = больше денег. Не сиди в тишине — звони, пиши, встречайся, продавай. Активность в общении прямо коррелирует с твоим доходом.'},
+       {n:8,t:'Контроль потока',tx:'Без дисциплины деньги утекают так же быстро как приходят. Научись управлять финансовым потоком — не только генерировать его.'},
+     ],
+     trap:'Разбрасываешься на всё и не закрываешь. Деньги в завершённых сделках, не в начатых переговорах.',
+     action:'Закрой одну незакрытую сделку или договорённость прямо сейчас. Одно завершение открывает следующий цикл.'},
+  6:{intro:'Деньги шестёрки — в людях, партнёрстве и служении. Одиночный путь блокирует твой финансовый поток. Строй команду, создавай атмосферу и ценность для других — деньги придут как следствие.',
+     steps:[
+       {n:6,t:'Через людей и партнёрство',tx:'Деньги шестёрки приходят только через отношения. Одиночество блокирует поток. Найди партнёра, строй команду, создавай для других.'},
+       {n:3,t:'Анализ перед стартом',tx:'Перед любым финансовым шагом — анализируй. Чёткий детальный план до начала проекта — твой ключ. Не начинай пока не видишь путь до конца.'},
+     ],
+     trap:'Бросаешь на полпути при первой трудности. Деньги приходят только к тем кто доводит до конца.',
+     action:'Составь детальный план одного текущего проекта прямо сейчас. Входи только когда видишь весь путь.'},
+  7:{intro:'Деньги семёрки — нестандартны. Твой финансовый путь противоречит общепринятой логике. Монетизируй свою уникальность, интуицию и способность решать кризисы — это твоё золото.',
+     steps:[
+       {n:7,t:'Нестандартные пути',tx:'Не ищи шаблонных решений — твой путь уникален. Часто деньги семёрки приходят неожиданно и оттуда, откуда не ждали.'},
+       {n:4,t:'Заземление идей',tx:'Без заземления идеи семёрки остаются в воздухе. Физический труд, конкретные продукты, заземление — вот где идеи материализуются в деньги.'},
+     ],
+     trap:'Уходишь в идеи и мистику вместо действия. Духовность не кормит — конкретное действие кормит.',
+     action:'Запиши одну идею которую долго держишь в голове. Сделай первый физический шаг сегодня.'},
+  8:{intro:'Деньги восьмёрки — кармические. Ты богатеешь через создание успеха других людей. Чем больше отдаёшь — тем больше возвращается. Это не метафора, это твой персональный финансовый закон.',
+     steps:[
+       {n:8,t:'Причина успеха других',tx:'Восьмёрка богатеет через команды, проекты и обучение других. Всё что помогает людям расти — возвращается к тебе деньгами кратно.'},
+       {n:9,t:'Отдавай — не зажимай',tx:'Кармический закон восьмёрки: жадность блокирует всё. Чем больше зажимаешь деньги под себя — тем больше теряешь. Отдача открывает поток.'},
+     ],
+     trap:'Зажимаешь деньги и ресурсы под себя. Чем больше контролируешь и копишь — тем больше теряешь.',
+     action:'Сделай что-то для чужого успеха сегодня бесплатно. Это запускает твой кармический финансовый закон.'},
+  9:{intro:'Деньги девятки — в служении. Как только действия направлены на помощь другим — поток открывается мягко и без усилий. Попытка зарабатывать ради денег — всегда блокирует.',
+     steps:[
+       {n:9,t:'Служение открывает поток',tx:'Деньги приходят только через искреннее служение. Выбери конкретное направление где ты помогаешь людям — и иди в это глубоко, а не по поверхности.'},
+       {n:1,t:'Стратегия служения',tx:'Девятка теряет деньги когда распыляется. Нужна чёткая миссия — кому служу, как служу, почему именно я.'},
+     ],
+     trap:'Распыляешь энергию на всех и вся. Выбери своё служение и иди в него глубоко — без разброса.',
+     action:'Закрой одно незавершённое дело прямо сейчас. Завершения открывают финансовый поток.'},
+};
+
+// ─── COMPAT by soul ────────────────────────────────────────
+const COMPAT={
+  1:{type:'Ты лидер в отношениях. Тебе нужен человек который принимает твоё ведение, дополняет тебя действием и не вступает в борьбу за власть. Тебе плохо с теми кто слишком мягкий — и с теми кто борется за главенство.',
+     rows:[
+       {n:5,l:'Пятёрка',d:'Хорошая энергия. Оба активны, есть страсть и общие цели.',c:'b-green'},
+       {n:3,l:'Тройка',d:'Продуктивный союз — тройка умеет анализировать твои идеи.',c:'b-green'},
+       {n:2,l:'Двойка',d:'Двойка исполняет — тебе комфортно. Риск: накопленные обиды.',c:'b-yellow'},
+       {n:9,l:'Девятка',d:'Либо война, либо глубокая духовность. Ничего среднего.',c:'b-red'},
+       {n:8,l:'Восьмёрка',d:'Борьба за главенство — кто из вас главный? Сложный союз.',c:'b-red'},
+     ],
+     rule:'Не ищи того кто подчинится — ищи того кто растёт рядом с тобой и дополняет тебя.',
+     tips:['Тебе важна свобода принятия решений — ищи партнёра который это уважает','Учись слушать — не только вести','Признавай заслуги партнёра открыто — это цементирует союз','В кризисе первым делай шаг к диалогу — не ждй']},
+  2:{type:'Ты дипломат и миротворец в отношениях. Для тебя одиночество — настоящая трагедия. Ты нуждаешься в глубоком эмоциональном контакте и заботе. Без этого двойка превращается в манипулятора.',
+     rows:[
+       {n:8,l:'Восьмёрка',d:'Восьмёрка ценит исполнителей и даёт структуру — хорошее дополнение.',c:'b-green'},
+       {n:4,l:'Четвёрка',d:'Тепло и забота с обеих сторон. Нужен кто-то кто ведёт.',c:'b-yellow'},
+       {n:1,l:'Единица',d:'Единица берёт — ты даёшь. Риск полностью потерять себя.',c:'b-yellow'},
+       {n:9,l:'Девятка',d:'Девятка склонна обманывать — тебе будет больно.',c:'b-red'},
+       {n:3,l:'Тройка',d:'Тройка холодная — будет постоянно обижать твою нежность.',c:'b-red'},
+     ],
+     rule:'Когда чувствуешь желание манипулировать — это сигнал: тебе не додают внимания. Говори прямо.',
+     tips:['Проси то что тебе нужно — не жди пока угадают','Отдавай заботу только тем кто ценит — не трать себя на тех кто берёт','Учись говорить "нет" без чувства вины','Твоя нежность — ценность, не слабость']},
+  3:{type:'Ты аналитик в отношениях — всё просчитываешь, редко открываешься полностью. Тебе нужен тёплый человек который растапливает твою холодность и учит чувствовать, не только анализировать.',
+     rows:[
+       {n:8,l:'Восьмёрка',d:'Длительный союз — оба аналитики, взаимное уважение и понимание.',c:'b-green'},
+       {n:5,l:'Пятёрка',d:'Хорошая коммуникация, есть страсть и движение.',c:'b-green'},
+       {n:2,l:'Двойка',d:'Тройка будет обижать мягкую двойку — нужна осознанность.',c:'b-yellow'},
+       {n:6,l:'Шестёрка',d:'Опыт но не судьба. Через 27 — неминуемый кризис в союзе.',c:'b-red'},
+       {n:7,l:'Семёрка',d:'Оба аналитики-лидеры — вечные споры кто умнее.',c:'b-red'},
+     ],
+     rule:'Выбирай партнёра не холодным расчётом а интуицией — она у тебя есть, просто начни её слушать.',
+     tips:['Позволь себе быть уязвимым(ой) — это сила, не слабость','Не анализируй отношения постоянно — просто проживай','Партнёр не обязан соответствовать твоей логике','Тепло партнёра принимай — не отстраняйся рефлекторно']},
+  4:{type:'Ты созидатель в отношениях. Часто уходишь в жертву ради партнёра. Тебе нужен энергичный человек который вытаскивает тебя из идей в реальность и ценит то что ты создаёшь.',
+     rows:[
+       {n:7,l:'Семёрка',d:'Хорошее взаимодополнение: ты создаёшь — семёрка реализует идеи.',c:'b-green'},
+       {n:1,l:'Единица',d:'Единица даёт энергию и направление — полезный союз.',c:'b-green'},
+       {n:3,l:'Тройка',d:'Высокая сексуальная энергия, но после насыщения — кризис.',c:'b-yellow'},
+       {n:8,l:'Восьмёрка',d:'Яркий старт, но восьмёрка слишком жёсткая для чувствительной четвёрки.',c:'b-yellow'},
+       {n:4,l:'Четвёрка',d:'Два мечтателя — красиво, но кто заземляет? Оба в облаках.',c:'b-red'},
+     ],
+     rule:'Партнёр который восхищается твоими идеями но не даёт результата и энергии — не твой человек.',
+     tips:['Перестань жертвовать собой — это разрушает тебя и раздражает партнёра','Говори о своих потребностях прямо','Принимай помощь — ты не обязан(а) всё тянуть сам(а)','Партнёра выбирай активного — пассивный утопит тебя']},
+  5:{type:'Ты свободолюбивый коммуникатор в отношениях. Свобода для тебя — воздух. Любое ограничение воспринимаешь как удушение. Тебе нужен человек который любит тебя свободным(ой).',
+     rows:[
+       {n:1,l:'Единица',d:'Оба энергичны и активны — хорошая пара для жизни и дела.',c:'b-green'},
+       {n:8,l:'Восьмёрка',d:'Восьмёрка даёт структуру — хороший долгосрочный союз.',c:'b-green'},
+       {n:3,l:'Тройка',d:'Есть страсть и коммуникация, но тройка холодновата для тебя.',c:'b-yellow'},
+       {n:2,l:'Двойка',d:'Двойка хочет слияния — тебе это тесно.',c:'b-yellow'},
+       {n:9,l:'Девятка',d:'Девятка ограничивает свободу — для пятёрки это невыносимо.',c:'b-red'},
+     ],
+     rule:'Если партнёр ограничивает твою свободу — это не любовь. Свобода для тебя такой же воздух как и сон.',
+     tips:['Объясняй партнёру что свобода — не измена, это твоя природа','Учись возвращаться — свобода без возвращения пугает партнёра','Выбирай тех кто уверен в себе — не нуждается в постоянном контроле','Стабильность — не тюрьма, это надёжный тыл']},
+  6:{type:'Ты парный игрок — без партнёра тебе сложно реализоваться в полную силу. Одиночество блокирует твой потенциал. Тебе нужен человек который даёт структуру, дисциплину и результат.',
+     rows:[
+       {n:8,l:'Восьмёрка',d:'Лучший союз для шестёрки. Длительный, страстный, кайфушный.',c:'b-green'},
+       {n:2,l:'Двойка',d:'Тепло и забота — работает при понимании механики двойки.',c:'b-green'},
+       {n:1,l:'Единица',d:'Единица даёт лидерство — тебе нужно только не теряться рядом.',c:'b-yellow'},
+       {n:3,l:'Тройка',d:'Опыт, не судьба. Через 27 — неминуемый кризис в союзе.',c:'b-red'},
+       {n:9,l:'Девятка',d:'Контроль которого ты не переносишь. Сложный союз.',c:'b-red'},
+     ],
+     rule:'Выбирай партнёра не через эмоцию "нравится" а через вопрос: этот человек помогает мне расти?',
+     tips:['Не теряй себя в партнёре — у тебя должна быть своя жизнь','Говори о незавершённом — не копи обиды','Выбирай того кто доводит дела до конца рядом с тобой','Категорически избегай алкоголя — он разрушает твои отношения']},
+  7:{type:'Ты трансформатор в отношениях. Кризисы для тебя — норма и способ расти. Тебе нужен человек который не паникует от твоих трансформаций и спокойно стоит рядом в шторм.',
+     rows:[
+       {n:4,l:'Четвёрка',d:'Хороший долгосрочный союз при чётком разделении обязанностей.',c:'b-green'},
+       {n:2,l:'Двойка',d:'Двойка даёт заботу которой не хватает семёрке — хорошее дополнение.',c:'b-green'},
+       {n:8,l:'Восьмёрка',d:'Страстный союз, но требует зрелости обоих.',c:'b-yellow'},
+       {n:1,l:'Единица',d:'Оба лидеры — постоянное соперничество кто главный.',c:'b-red'},
+       {n:3,l:'Тройка',d:'Оба аналитики-лидеры — кто будет делать? Война лентяев.',c:'b-red'},
+     ],
+     rule:'Тебе нужен человек который не паникует от твоих кризисов — а спокойно стоит рядом и верит в тебя.',
+     tips:['Предупреждай партнёра о своих кризисных фазах — он(а) не умеет читать мысли','Нестандартность — твоя сила, не недостаток','Давай партнёру стабильность в перерывах между трансформациями','Не создавай кризисы там где их нет — это саботаж собственного счастья']},
+  8:{type:'Ты можешь комфортно быть один(а) — но тебе нужен человек для расслабления. Мозг восьмёрки работает 24/7 и без партнёра который даёт отдых — быстро перегревается.',
+     rows:[
+       {n:7,l:'Семёрка',d:'Идеальный союз по мифологии. Страсть и взаимная трансформация.',c:'b-green'},
+       {n:3,l:'Тройка',d:'Хорошие отношения — аналитики понимают друг друга.',c:'b-green'},
+       {n:6,l:'Шестёрка',d:'Длительный, спокойный, кайфушный союз. Ты наставляешь — она(он) создаёт атмосферу.',c:'b-green'},
+       {n:4,l:'Четвёрка',d:'Яркий старт, но тройка от союза — постоянные споры.',c:'b-yellow'},
+       {n:1,l:'Единица',d:'Либо духовный союз, либо война. Нет среднего.',c:'b-red'},
+     ],
+     rule:'Тебе нужен человек для расслабления. Если рядом нельзя выдохнуть и отпустить контроль — это не твой человек.',
+     tips:['Учись показывать уязвимость — это не слабость для восьмёрки, это смелость','Не зажимай партнёра под себя — это отталкивает','Восьмёрке нужно расслабляться — позволь партнёру о тебе заботиться','Карма рядом с тобой всегда — веди себя по совести']},
+  9:{type:'Ты служишь всем и часто забываешь о себе. Тебе нужен человек который заботится о тебе — не только берёт твою бесконечную отдачу. Иначе выгораешь в одностороннем потоке.',
+     rows:[
+       {n:2,l:'Двойка',d:'Двойка умеет заботиться — хорошее дополнение к твоей отдаче.',c:'b-green'},
+       {n:4,l:'Четвёрка',d:'Четвёрка создаёт — ты завершаешь и служишь. Хороший союз.',c:'b-green'},
+       {n:1,l:'Единица',d:'Либо война, либо духовность. Ничего среднего — только крайности.',c:'b-yellow'},
+       {n:6,l:'Шестёрка',d:'Контроль девятки давит шестёрку — сложный союз.',c:'b-red'},
+       {n:5,l:'Пятёрка',d:'Ограничение свободы пятёрки — она сбежит от твоей опеки.',c:'b-red'},
+     ],
+     rule:'Научись брать — не только отдавать. Настоящая любовь двусторонняя, а не бесконечный монолог заботы.',
+     tips:['Позволь себе принимать заботу — это не эгоизм','Выбирай тех кто ценит твою отдачу и отвечает взаимностью','Установи границы — не каждый заслуживает твоего безграничного служения','Служение из страха vs служение из любви — чувствуй разницу']},
+};
+
+// ─── PSYCHOSOMATICS by soul ────────────────────────────────
+const SOMA={
+  1:{intro:'Единица — голова и нервная система. Все нереализованные амбиции уходят в голову буквально: мигрени, напряжение в шее и плечах, хроническая бессонница. Невысказанный гнев превращается в головную боль.',
+     zones:[
+       {n:1,a:'Голова / Нервная система',d:'Нереализованная воля, подавленный гнев — мигрени, спазмы, гипертония.'},
+       {n:4,a:'Позвоночник / Шея',d:'Тяжесть ответственности — боли в шее, спине, особенно в верхнем отделе.'},
+       {n:8,a:'Почки / Надпочечники',d:'Хронический стресс от гонки за результатом — усталость надпочечников.'},
+     ],
+     tips:['Физическая нагрузка снимает нервное напряжение — движение обязательно','Не подавляй гнев — он идёт прямо в голову','Режим сна — твой главный ресурс восстановления','Массаж шеи и плеч как регулярная практика','Дыхание перед принятием решений — 5 секунд вдох, 5 выдох'],
+     absent:'Отсутствие чисел в зонах воли и здоровья — сигнал укреплять эти каналы через осознанность.'},
+  2:{intro:'Двойка — желудок и кишечник. Все непереваренные обиды, манипуляции и невысказанные потребности буквально оседают там. ЖКТ двойки — её барометр эмоционального состояния.',
+     zones:[
+       {n:2,a:'Желудок / Кишечник',d:'Обиды и манипуляции — гастрит, синдром раздражённого кишечника.'},
+       {n:6,a:'Репродуктивная система',d:'Нереализованная нежность и любовные разочарования.'},
+       {n:9,a:'Суставы / Кровь',d:'Накопленные обиды на весь мир — ревматизм, проблемы с давлением.'},
+     ],
+     tips:['Говори о своих потребностях прямо — не накапливай','Тёплое питание и режим еды — твоя медицина','Отпускай обиды — они разрушают ЖКТ буквально','Телесный контакт и объятия — лучшее лекарство','Избегай конфликтов за едой — это прямой путь к гастриту'],
+     absent:'Отсутствие числа 4 говорит о необходимости укрепления физического тела через режим.'},
+  3:{intro:'Тройка — горло и щитовидная железа. Невысказанные знания, холодность в общении, подавленные слова — всё это физически оседает в горле. Тройка которая не говорит — болеет.',
+     zones:[
+       {n:3,a:'Горло / Щитовидка',d:'Невысказанное, подавленные слова — ангины, ларингиты, нарушения щитовидки.'},
+       {n:9,a:'Суставы / Кости',d:'Накопленная мудрость без выхода — артрозы, скованность.'},
+       {n:6,a:'Почки',d:'Холодность в отношениях — хронические почечные проблемы.'},
+     ],
+     tips:['Говори — не держи знания и мнения внутри','Пой, читай вслух — освобождай горловой энергетический центр','Избегай острой публичной критики — она бумерангом возвращается в горло','Согревай шею физически — шарфы, прогревания','Вода с тёплыми напитками — обязательная практика'],
+     absent:'Отсутствие числа 5 — риск замкнутости. Расширяй круг общения осознанно.'},
+  4:{intro:'Четвёрка — суставы и костная система. Нереализованные идеи застревают в теле буквально. Жертвенность, невозможность опереться на других — уходит в суставы. Четвёрке нужно движение.',
+     zones:[
+       {n:4,a:'Суставы / Колени',d:'Жертвенность и нежелание двигаться вперёд — артриты, боли в коленях.'},
+       {n:8,a:'Почки / Надпочечники',d:'Нереализованный контроль — хроническая усталость.'},
+       {n:2,a:'Желудок',d:'Ожидание признания, проглоченные обиды — проблемы с ЖКТ.'},
+     ],
+     tips:['Движение и физическая активность — обязательны, не опциональны','Перестань жертвовать собой — жертвенность разрушает суставы','Кальций и минералы — физическая поддержка костной системы','Заземление: ходьба босиком, контакт с землёй','Не держи в теле невысказанное — это буквально застревает в суставах'],
+     absent:'Отсутствие числа 1 говорит о нехватке воли — работай над принятием решений самостоятельно.'},
+  5:{intro:'Пятёрка — лёгкие и бронхи. Ограничение свободы в жизни = ограничение дыхания в теле. Зажатые пятёрки болеют бронхитами. Информационная перегрузка идёт в нервную систему.',
+     zones:[
+       {n:5,a:'Лёгкие / Бронхи',d:'Ограничение свободы — бронхиты, одышка, астма.'},
+       {n:1,a:'Нервная система',d:'Перегрузка информацией — тревожность, рассеянность.'},
+       {n:3,a:'Горло / Щитовидка',d:'Невысказанные идеи при избытке коммуникации.'},
+     ],
+     tips:['Дыхательные практики — твоя главная медицина','Убирай всё что ограничивает тебя физически и ментально','Природа и открытые пространства — настоящее лечение','Информационный детокс — минимум 1 день в неделю без соцсетей','Не принимай решения в состоянии информационного перегруза'],
+     absent:'Отсутствие числа 6 — обрати внимание на красоту вокруг. Эстетика лечит нервную систему пятёрки.'},
+  6:{intro:'Шестёрка — сердце и поясница. Нереализованная любовь, незавершённые отношения и дела буквально оседают там. Шестёрке нельзя долго жить без любви и творчества.',
+     zones:[
+       {n:6,a:'Сердце / Поясница',d:'Нереализованная любовь — боли в пояснице, сердечные проблемы.'},
+       {n:2,a:'Почки',d:'Незавершённые отношения — хронические почечные проблемы.'},
+       {n:9,a:'Суставы / Кровь',d:'Накопленный негатив без выхода — ревматизм.'},
+     ],
+     tips:['Категорически избегай алкоголя — он разрушает твою тонкую энергетику','Завершай незавершённое — буквально лечит поясницу','Творчество как терапия — рисуй, пой, создавай красоту','Физическая активность умеренная — без тяжёлого физического труда','Тёплые, любящие отношения — твоё главное лекарство'],
+     absent:'Отсутствие числа 8 — нарабатывай дисциплину в заботе о теле. Режим важен.'},
+  7:{intro:'Семёрка — нервная система и иммунитет. Кризисы которые семёрка создаёт внутри — бьют по иммунитету. Непринятие собственной уникальности уходит в аутоиммунные реакции.',
+     zones:[
+       {n:7,a:'Нервная система / Иммунитет',d:'Внутренние кризисы — аутоиммунные реакции, хронические воспаления.'},
+       {n:4,a:'Суставы / Позвоночник',d:'Нестабильность и отсутствие опоры — боли в спине.'},
+       {n:1,a:'Голова',d:'Сомнения и внутренние конфликты — мигрени.'},
+     ],
+     tips:['Медитация и тишина — обязательная ежедневная практика','Принятие своей уникальности буквально укрепляет иммунитет','Избегай самосаботажа — он идёт прямо в тело','Природа и уединение — лечат нервную систему семёрки','Доверяй своей интуиции — сомнения разрушают здоровье'],
+     absent:'Отсутствие числа 2 — нарабатывай связь с телом, не только с разумом.'},
+  8:{intro:'Восьмёрка — почки и сердечно-сосудистая система. Кармическая энергия Сатурна бьёт по почкам при нарушении законов жизни. Хронический стресс от гонки за результатом изнашивает сосуды.',
+     zones:[
+       {n:8,a:'Почки / Сосуды',d:'Хроническое давление и жадность — почечные проблемы, гипертония.'},
+       {n:4,a:'Суставы / Кости',d:'Тяжесть ответственности — боли в суставах, кости.'},
+       {n:9,a:'Кровь / Иммунитет',d:'Кармические блоки — хронические воспаления.'},
+     ],
+     tips:['Научись делегировать — перегруз буквально изнашивает сосуды','Водный баланс — почки требуют много чистой воды','Расслабление обязательно — восьмёрка не умеет отдыхать, но это критично','Избегай жадности в любом проявлении — это кармически бьёт по телу','Регулярные обследования — восьмёрка часто игнорирует сигналы тела'],
+     absent:'Отсутствие числа 6 — тело нуждается в красоте и нежности, не только в дисциплине.'},
+  9:{intro:'Девятка — переизбыток всех энергий. Это бьёт по нервной системе и иммунитету. Девятка которая не умеет управлять своей огромной энергией — болеет от перегруза.',
+     zones:[
+       {n:9,a:'Нервная система / Весь организм',d:'Переизбыток энергий без управления — системные нарушения.'},
+       {n:1,a:'Голова / Давление',d:'Невозможность завершить начатое — мигрени, гипертония.'},
+       {n:5,a:'Лёгкие / Дыхание',d:'Распылённость и хаос — проблемы с дыханием.'},
+     ],
+     tips:['Научись завершать — незавершённое буквально давит на организм','Медитация и заземление — обязательны для управления энергией','Физическая активность для выброса избыточной энергии','Строгий режим дня — стабилизирует нервную систему','Благотворительность как лекарство — отдача снижает внутренний перегруз'],
+     absent:'Отсутствие конкретных чисел — обрати на них особое внимание как на зоны кармических уроков.'},
+};
+
+// ─── KARMA by soul ─────────────────────────────────────────
+const KARMA={
+  1:{intro:'Ты пришёл(а) в этот мир чтобы научиться лидировать через служение, а не через контроль. Твоя кармическая задача — стать лидером который ведёт других к их реализации, а не только к своей.',
+     steps:[
+       {n:1,t:'Урок воли',tx:'Научиться направлять свою огромную волевую энергию не на подавление других, а на вдохновение. Лидер который вдохновляет — это твоё назначение.'},
+       {n:9,t:'Урок завершения',tx:'Единице нужно научиться доводить начатое до конца. Кармическая задача — не бросать людей и проекты на полпути.'},
+     ],
+     absent_meanings:{2:'Урок отношений — научиться слышать других',3:'Урок анализа — думать перед действием',
+       4:'Урок здоровья — беречь тело и энергию',5:'Урок коммуникации — говорить а не только делать',
+       6:'Урок красоты — ценить процесс, не только результат',7:'Урок мудрости — доверять интуиции',
+       8:'Урок дисциплины — системность как путь к результату',9:'Урок служения — делать для других'},
+     practice:['Каждый день спрашивай: "Кому я помог(ла) сегодня?"','Доводи одно дело до конца прежде чем начинать следующее','Хвали других открыто — это твоя кармическая работа','Учись слушать так же хорошо как говоришь']},
+  2:{intro:'Ты пришёл(а) чтобы научить мир дипломатии и настоящей заботе. Твоя кармическая задача — стать мостом между людьми, не теряя при этом себя. Забота из страха — не твой путь.',
+     steps:[
+       {n:2,t:'Урок границ',tx:'Двойка пришла научиться заботиться из любви, а не из страха быть брошенной. Истинная забота возможна только когда ты сам(а) наполнен(а).'},
+       {n:8,t:'Урок результата',tx:'Двойке нужно научиться доводить своё исполнительство до результата, а не только радовать других в процессе.'},
+     ],
+     absent_meanings:{1:'Урок воли — иметь своё мнение',3:'Урок знаний — развивать интеллект',
+       4:'Урок созидания — создавать что-то своё',5:'Урок свободы — давать свободу себе и другим',
+       6:'Урок красоты — ценить красоту жизни',7:'Урок духовности — доверять большему плану',
+       8:'Урок ответственности — брать её за свою жизнь',9:'Урок мудрости — не обижаться на весь мир'},
+     practice:['Говори "нет" хотя бы раз в день — это твоя тренировка','Прежде чем заботиться о других — спроси себя: "Я наполнен(а)?"','Отпускай обиды письменно — пиши и сжигай','Один раз в неделю делай что-то только для себя']},
+  3:{intro:'Ты пришёл(а) чтобы передавать знания. Твоя кармическая задача — стать проводником мудрости между мирами. Но тройке нужно научиться передавать через любовь, не только через холодный анализ.',
+     steps:[
+       {n:3,t:'Урок передачи знаний',tx:'Всё что ты знаешь — должно передаваться другим. Знание которое остаётся внутри тебя — твоя кармическая задержка.'},
+       {n:6,t:'Урок теплоты',tx:'Тройка пришла научиться говорить с теплом. Холодный анализ отталкивает тех кому нужна твоя мудрость.'},
+     ],
+     absent_meanings:{1:'Урок лидерства — брать инициативу',2:'Урок отношений — открываться людям',
+       4:'Урок воплощения — материализовывать идеи',5:'Урок расширения — выходить за рамки знакомого',
+       6:'Урок любви — передавать знания через сердце',7:'Урок интуиции — доверять не только логике',
+       8:'Урок дисциплины — системность в обучении',9:'Урок служения — передавать бескорыстно'},
+     practice:['Каждую неделю делись знанием с одним человеком — статья, совет, урок','Говори теплее — добавляй заботу к своим словам','Учись принимать знания от других — ты не обязан(а) знать всё','Пиши — это твоя форма служения миру']},
+  4:{intro:'Ты пришёл(а) чтобы научиться создавать из ничего через дисциплину. Твоя кармическая задача — воплощать великие идеи в реальные вещи, не оставаясь в мечтах.',
+     steps:[
+       {n:4,t:'Урок воплощения',tx:'Четвёрка пришла научиться переводить идеи в конкретные результаты. Идея без воплощения — твоя кармическая незавершённость.'},
+       {n:8,t:'Урок дисциплины',tx:'Без системы четвёрка теряет всё. Кармическая задача — построить структуру своей жизни и держаться её.'},
+     ],
+     absent_meanings:{1:'Урок воли — принимать решения самостоятельно',2:'Урок партнёрства — принимать помощь',
+       3:'Урок анализа — думать перед созданием',5:'Урок коммуникации — рассказывать о том что создаёшь',
+       6:'Урок красоты — делать не только функциональное но и красивое',7:'Урок интуиции — доверять внутреннему компасу',
+       8:'Урок дисциплины — системная работа',9:'Урок завершения — доводить до конца'},
+     practice:['Каждый день делай хотя бы один маленький шаг к воплощению мечты','Заведи список незавершённых проектов — и начни закрывать по одному','Физическая активность открывает творческую энергию','Дисциплина на 21 день — выбери одну привычку и держи её']},
+  5:{intro:'Ты пришёл(а) расширять горизонты — для себя и для других. Твоя кармическая задача — быть мостом между разными мирами, культурами и идеями. Остановка — это твоя смерть.',
+     steps:[
+       {n:5,t:'Урок коммуникации',tx:'Пятёрка пришла научиться общаться так чтобы менять жизни других. Поверхностная коммуникация — незакрытая карма.'},
+       {n:1,t:'Урок завершения движения',tx:'Пятёрке нужно научиться завершать начатое — не только начинать новые движения. Закрытая глава открывает следующую.'},
+     ],
+     absent_meanings:{2:'Урок глубины — нырять глубже в отношения',3:'Урок анализа — не только генерировать, но и анализировать',
+       4:'Урок заземления — оставаться на месте достаточно долго',6:'Урок красоты — ценить тихие моменты',
+       7:'Урок интуиции — слушать внутренний голос',8:'Урок ответственности — завершать начатое',
+       9:'Урок мудрости — передавать опыт, не только накапливать'},
+     practice:['Каждый месяц осваивай что-то новое — это твоя карма','Делись знаниями путешествий и опыта с другими','Учись оставаться — не убегать при первой сложности','Один проект доведи до конца прежде чем начнёшь новый']},
+  6:{intro:'Ты пришёл(а) нести любовь и красоту в мир. Твоя кармическая задача — стать наставником который через красоту и творчество трансформирует других. Но сначала научись любить себя.',
+     steps:[
+       {n:6,t:'Урок любви к себе',tx:'Шестёрка пришла научиться давать себе столько же любви сколько отдаёт другим. Любовь из пустоты — кармическая ошибка.'},
+       {n:3,t:'Урок системности',tx:'Шестёрке нужно научиться анализировать и планировать — иначе бросает всё на полпути и карма не закрывается.'},
+     ],
+     absent_meanings:{1:'Урок воли — доводить начатое до конца',2:'Урок партнёрства — выбирать правильного партнёра',
+       3:'Урок анализа — думать прежде чем начинать',4:'Урок здоровья — беречь тело',
+       5:'Урок свободы — давать себе и другим пространство',7:'Урок духовности — соединяться с высшим',
+       8:'Урок дисциплины — доводить до результата',9:'Урок служения — направить красоту на пользу другим'},
+     practice:['Каждый день создавай что-то красивое — даже маленькое','Замечай красоту вокруг и говори об этом вслух','Завершай один проект в месяц — это закрывает кармический долг','Люби себя публично — позволяй другим видеть твою ценность']},
+  7:{intro:'Ты пришёл(а) трансформировать — себя и окружающих. Твоя кармическая задача — научиться решать кризисы не создавая новых. Семёрка которая управляет собой — меняет мир.',
+     steps:[
+       {n:7,t:'Урок управления кризисом',tx:'Семёрка пришла научиться разрешать кризисы а не создавать их. Твоя способность решать сложное — бесценный дар, не кармическое наказание.'},
+       {n:4,t:'Урок заземления',tx:'Семёрке нужно заземление — иначе трансформации происходят в воздухе и не дают результата. Физический мир требует внимания.'},
+     ],
+     absent_meanings:{1:'Урок лидерства — брать ответственность',2:'Урок мягкости — проявлять нежность',
+       3:'Урок знаний — систематизировать опыт',4:'Урок воплощения — приземлять идеи',
+       5:'Урок общения — делиться с другими',6:'Урок красоты — ценить гармонию',
+       8:'Урок дисциплины — структура стабилизирует',9:'Урок мудрости — передавать трансформационный опыт'},
+     practice:['Медитируй каждый день — управляй своей трансформирующей энергией','Веди дневник кризисов и их решений — это твоя карма','Учись заземляться — природа, физическая работа, тело','Передавай свой опыт решения кризисов другим — это твоя миссия']},
+  8:{intro:'Ты пришёл(а) менять кармы других людей. Твоя задача — стать причиной успеха тех кто рядом. Восьмёрка которая служит только себе — блокирует свою же реализацию.',
+     steps:[
+       {n:8,t:'Урок причины успеха',tx:'Кармическая задача восьмёрки — стать тем благодаря кому другие достигают своего. Команды, проекты, обучение — твои инструменты.'},
+       {n:9,t:'Урок отдачи',tx:'Восьмёрка пришла научиться отдавать — не зажимать. Чем больше отдаёт — тем больше кармически получает. Это закон её числа.'},
+     ],
+     absent_meanings:{1:'Урок инициативы — начинать самостоятельно',2:'Урок партнёрства — принимать помощь',
+       3:'Урок знаний — делиться экспертизой',4:'Урок здоровья — беречь тело от перегруза',
+       5:'Урок коммуникации — общаться открыто',6:'Урок красоты — включать радость в работу',
+       7:'Урок интуиции — доверять внутреннему',9:'Урок служения — служить без ожидания'},
+     practice:['Каждую неделю спрашивай: "Чей успех я создал(а)?"','Делегируй хотя бы одно дело — это кармическая практика','Отдавай знания бесплатно тем кто не может заплатить','Веди команду через вдохновение, не через контроль']},
+  9:{intro:'Ты пришёл(а) завершать циклы и служить миру. Кармическая задача девятки — научиться управлять своим переизбытком энергии и направить его на настоящее служение, а не на хаотическую помощь всем подряд.',
+     steps:[
+       {n:9,t:'Урок управления энергией',tx:'Девятка несёт все девять энергий сразу — это мощь и испытание одновременно. Кармическая задача: научиться управлять этим потоком, а не захлёбываться в нём.'},
+       {n:1,t:'Урок стратегии служения',tx:'Девятке нужна чёткая миссия. Без стратегии служение превращается в хаос. Выбери кому и как — и иди в это глубоко.'},
+     ],
+     absent_meanings:{2:'Урок отношений — строить глубокие связи',3:'Урок знаний — систематизировать мудрость',
+       4:'Урок созидания — создавать что-то конкретное',5:'Урок коммуникации — говорить о своём опыте',
+       6:'Урок красоты — замечать красоту пути',7:'Урок духовности — углублять практику',
+       8:'Урок дисциплины — завершать начатое'}  ,
+     practice:['Выбери ОДНО направление служения и идь в него глубоко','Каждый день завершай хотя бы одно маленькое дело','Медитируй — управляй потоком энергии осознанно','Благотворительность как регулярная практика — не разовая акция']},
+};
+
+const KARMA_ABSENT={
+  1:'Кармический урок: научиться заявлять о себе, иметь своё мнение и принимать решения самостоятельно.',
+  2:'Кармический урок: научиться строить глубокие отношения и принимать заботу других.',
+  3:'Кармический урок: развить аналитическое мышление и научиться думать перед действием.',
+  4:'Кармический урок: воплощать идеи в физическую реальность — создавать конкретное.',
+  5:'Кармический урок: расширять горизонты, общаться и не бояться нового.',
+  6:'Кармический урок: принять красоту жизни, научиться любить себя и других.',
+  7:'Кармический урок: доверять интуиции и принять свою духовную природу.',
+  8:'Кармический урок: стать дисциплинированным(ой) и принять ответственность за результат.',
+  9:'Кармический урок: научиться завершать начатое и служить не из страха а из любви.',
+};
+
+// ════════ STATE ════════
+let G_soul=1, G_miss=1, G_real=1, G_tot=1, G_cnt={}, G_year=1;
+let activeTab=null;
+
+// ════════ UI ════════
+function doCalc(){
+  const dv=document.getElementById('bdate').value;
+  const tv=document.getElementById('btime').value;
+  const cv=document.getElementById('bcity').value.trim();
+  const err=document.getElementById('err');
+  if(!dv){err.classList.add('show');return}
+  err.classList.remove('show');
+
+  const K=getKeys(dv);
+  G_soul=K.soul; G_miss=K.miss; G_real=K.real; G_tot=K.tot;
+  G_cnt=getMatrix(dv);
+  G_year=getPersonalYear(dv);
+
+  // subtitle
+  const[y,m,d]=dv.split('-').map(Number);
+  const disp=`${String(d).padStart(2,'0')}.${String(m).padStart(2,'0')}.${y}`;
+  const parts=[disp];
+  if(tv)parts.push(tv);
+  if(cv)parts.push(cv);
+  document.getElementById('r-sub').textContent=parts.join('  ·  ');
+
+  // key numbers
+  document.getElementById('n-soul').textContent=G_soul;
+  document.getElementById('n-miss').textContent=G_miss;
+  document.getElementById('n-real').textContent=G_real;
+  document.getElementById('n-tot').textContent=G_tot;
+
+  buildPyth();
+  buildTraits();
+  buildInterp();
+
+  // reset tabs
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panels-wrap').classList.remove('open');
+  document.getElementById('total-block').classList.remove('show');
+  activeTab=null;
+
+  const res=document.getElementById('result');
+  res.style.display='block';
+  res.classList.remove('open');
+  void res.offsetWidth;
+  res.classList.add('open');
+  res.scrollIntoView({behavior:'smooth',block:'start'});
+
+  setTimeout(()=>{
+    document.querySelectorAll('.tr-bar').forEach(b=>b.style.width=b.dataset.w);
+  },150);
+}
+
+function buildPyth(){
+  const g=document.getElementById('pyth-grid');
+  g.innerHTML='';
+  const lbls={1:'Воля',2:'Биоэнергия',3:'Познание',4:'Здоровье',5:'Логика',6:'Земля',7:'Высший разум',8:'Долг',9:'Память'};
+  for(let i=1;i<=9;i++){
+    const c=G_cnt[i]||0;
+    const s=c>0?Array(c).fill(i).join(''):'—';
+    const el=document.createElement('div');
+    el.className='py-cell';
+    el.innerHTML=`<div class="py-lbl">${lbls[i]}</div>
+      <div class="py-num${c===0?' empty':''}">${s}</div>
+      <div class="py-cnt">${c>0?c+' цифр'+pluralRu(c):'нет'}</div>`;
+    g.appendChild(el);
+  }
+}
+
+function pluralRu(n){
+  if(n===1)return 'а';
+  if(n>=2&&n<=4)return 'ы';
+  return '';
+}
+
+function buildTraits(){
+  const w=document.getElementById('traits-wrap');
+  w.innerHTML='';
+  TRAITS_DEF.forEach(t=>{
+    const total=t.ns.reduce((s,n)=>s+(G_cnt[n]||0),0);
+    const lvl=Math.min(4,Math.floor(total*1.3));
+    const pct=Math.round(lvl/4*100);
+    w.innerHTML+=`<div class="trait-box">
+      <div class="tr-lbl">${t.k}</div>
+      <div class="tr-bar-bg"><div class="tr-bar" data-w="${pct}%" style="width:0%"></div></div>
+      <div class="tr-desc">${t.d[lvl]}</div>
+    </div>`;
+  });
+}
+
+function buildInterp(){
+  const el=document.getElementById('interp-rows');
+  el.innerHTML='';
+  el.innerHTML+=`<div class="interp-row">
+    <div class="i-circle">${G_soul}</div>
+    <div class="i-body"><div class="i-key">Число сознания</div>
+    <div class="i-val">${SOUL_MEANING[G_soul]||''}</div></div></div>`;
+  for(let i=1;i<=9;i++){
+    if(G_cnt[i]>0){
+      el.innerHTML+=`<div class="interp-row">
+        <div class="i-circle">${i}</div>
+        <div class="i-body"><div class="i-key">${CELL_LABELS[i]} — ${G_cnt[i]} раз${pluralRu(G_cnt[i])}</div>
+        <div class="i-val">${CELL_MEANINGS[i]}</div></div></div>`;
+    }
+  }
+  const absent=Object.entries(G_cnt).filter(([,v])=>v===0).map(([k])=>k);
+  if(absent.length){
+    el.innerHTML+=`<div class="interp-row">
+      <div class="i-circle" style="border-color:var(--muted);color:var(--muted)">—</div>
+      <div class="i-body"><div class="i-key">Отсутствуют: ${absent.join(', ')}</div>
+      <div class="i-val">Зоны кармических уроков и точки роста в этой жизни.</div></div></div>`;
+  }
+}
+
+function switchTab(btn){
+  const tab=btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  const pw=document.getElementById('panels-wrap');
+  pw.classList.add('open');
+
+  // build panel content
+  if(tab==='finance') buildFinance();
+  if(tab==='compat')  buildCompat();
+  if(tab==='soma')    buildSoma();
+  if(tab==='karma')   buildKarma();
+
+  document.getElementById('panel-'+tab).classList.add('active');
+  activeTab=tab;
+
+  // show total
+  buildTotal();
+  document.getElementById('total-block').classList.add('show');
+  setTimeout(()=>document.getElementById('total-block').scrollIntoView({behavior:'smooth',block:'nearest'}),400);
+}
+
+// ── FINANCE ────────────────────────────────────────────────
+function buildFinance(){
+  const f=FIN[G_soul];
+  document.getElementById('fin-code').textContent=`${G_soul} · ${G_miss} · ${G_real} · ${G_tot}`;
+  document.getElementById('fin-intro').textContent=f.intro;
+  const steps=document.getElementById('fin-steps');
+  steps.innerHTML='';
+  f.steps.forEach(s=>{
+    steps.innerHTML+=`<div class="step-row">
+      <div class="step-n">${s.n}</div>
+      <div class="step-body"><div class="step-title">${s.t}</div><div class="step-text">${s.tx}</div></div>
+    </div>`;
+  });
+  document.getElementById('fin-trap').textContent=f.trap;
+  document.getElementById('fin-action').textContent=f.action;
+}
+
+// ── COMPAT ─────────────────────────────────────────────────
+function buildCompat(){
+  const c=COMPAT[G_soul];
+  document.getElementById('compat-type').textContent=c.type;
+  const rows=document.getElementById('compat-rows');
+  rows.innerHTML='';
+  c.rows.forEach(r=>{
+    rows.innerHTML+=`<div class="compat-item">
+      <div class="compat-circle">${r.n}</div>
+      <div class="compat-body"><div class="compat-name">${r.l}</div><div class="compat-desc">${r.d}</div></div>
+      <span class="badge ${r.c}">${r.c==='b-green'?'✦ Хорошо':r.c==='b-yellow'?'~ Нюансы':'✕ Сложно'}</span>
+    </div>`;
+  });
+  document.getElementById('compat-rule').textContent=c.rule;
+  const tips=document.getElementById('compat-tips');
+  tips.innerHTML='';
+  c.tips.forEach(t=>tips.innerHTML+=`<li>${t}</li>`);
+}
+
+// ── SOMA ───────────────────────────────────────────────────
+function buildSoma(){
+  const s=SOMA[G_soul];
+  document.getElementById('soma-intro').textContent=s.intro;
+  const grid=document.getElementById('soma-grid');
+  grid.innerHTML='';
+  s.zones.forEach(z=>{
+    grid.innerHTML+=`<div class="soma-box">
+      <div class="soma-n">${z.n}</div>
+      <div class="soma-area">${z.a}</div>
+      <div class="soma-desc">${z.d}</div>
+    </div>`;
+  });
+  const tips=document.getElementById('soma-tips');
+  tips.innerHTML='';
+  s.tips.forEach(t=>tips.innerHTML+=`<li>${t}</li>`);
+  document.getElementById('soma-absent').textContent=s.absent;
+}
+
+// ── KARMA ──────────────────────────────────────────────────
+function buildKarma(){
+  const k=KARMA[G_soul];
+  document.getElementById('karma-intro').textContent=k.intro;
+  const ks=document.getElementById('karma-steps');
+  ks.innerHTML='';
+  k.steps.forEach(s=>{
+    ks.innerHTML+=`<div class="step-row">
+      <div class="step-n">${s.n}</div>
+      <div class="step-body"><div class="step-title">${s.t}</div><div class="step-text">${s.tx}</div></div>
+    </div>`;
+  });
+  // absent
+  const absent=Object.entries(G_cnt).filter(([,v])=>v===0).map(([k2])=>parseInt(k2));
+  const ka=document.getElementById('karma-absent');
+  ka.innerHTML='';
+  if(absent.length===0){
+    ka.innerHTML='<p class="muted-text">Все числа присутствуют в матрице — карма хорошо проработана в прошлых воплощениях.</p>';
+  }else{
+    absent.forEach(n=>{
+      const txt=k.absent_meanings[n]||KARMA_ABSENT[n]||'';
+      ka.innerHTML+=`<div class="karma-absent-row">
+        <div class="ka-n">${n}</div>
+        <div class="ka-body"><div class="ka-title">${CELL_LABELS[n]}</div>
+        <div class="ka-desc">${txt}</div></div>
+      </div>`;
+    });
+  }
+  const pr=document.getElementById('karma-practice');
+  pr.innerHTML='';
+  k.practice.forEach(t=>pr.innerHTML+=`<li>${t}</li>`);
+}
+
+// ── TOTAL ──────────────────────────────────────────────────
+function buildTotal(){
+  const yearMeaning={
+    1:'Год старта. Время закладывать фундамент нового цикла. Начинай смело.',
+    2:'Год партнёрства. Ищи союзников, не действуй в одиночку.',
+    3:'Год знаний. Учись, передавай, говори — это твой самый продуктивный год.',
+    4:'Год созидания. Строй, создавай, закладывай основы на годы вперёд.',
+    5:'Год расширения. Новые контакты, новые горизонты, больше движения.',
+    6:'Год любви. Отношения, семья, творчество — в приоритете.',
+    7:'Год мудрости. Время для анализа, духовной практики и внутренней работы.',
+    8:'Год кармы. Всё возвращается по заслугам. Будь честен(а) во всём.',
+    9:'Год завершения. Закрывай старое. Не начинай новых больших проектов.',
+  };
+  const body=document.getElementById('total-body');
+  body.innerHTML=`Твоя матрица <strong style="color:var(--gold2)">${G_soul}·${G_miss}·${G_real}·${G_tot}</strong> — 
+    это уникальная комбинация на 81 человека. Ты ${SOUL_MEANING[G_soul].split('.')[0].toLowerCase()} 
+    с миссией служения через ${G_miss===G_soul?'то же число — редкая концентрация энергии':'число '+G_miss}. 
+    Реализация через ${G_real} открывается когда ты действуешь в согласии со своей природой. 
+    Личный год 2026 для тебя — <strong style="color:var(--gold2)">${G_year}</strong>. ${yearMeaning[G_year]||''}`;
+
+  const box=document.getElementById('total-code-box');
+  box.innerHTML=['Сознание','Миссия','Реализация','Итог'].map((l,i)=>{
+    const n=[G_soul,G_miss,G_real,G_tot][i];
+    return `<div class="tc-item"><div class="tc-n">${n}</div><div class="tc-l">${l}</div></div>`;
+  }).join('');
+
+  document.getElementById('total-year').textContent=`Личный год 2026 · ${G_year} · ${yearMeaning[G_year]||''}`;
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doCalc()});
+</script>
+</body>
+</html>
